@@ -12,7 +12,7 @@ const GITHUB_URL = 'https://github.com/KaoutharBtj'
 //  - 'none'    : purement décoratif (aucune action, couleur plus discrète)
 //
 // Chaque ligne doit avoir SOIT `icon` (composant Lucide), SOIT `image` (fichier de src/assets).
-const ITEMS = [
+ const ITEMS = [
   { id: 'explorer', label: 'Explorer', kind: 'section', group: 'top', icon: Files },
   { id: 'search', label: 'Search', kind: 'section', group: 'top', icon: Search },
   { id: 'source-control', label: 'Source Control: my GitHub', kind: 'link', href: GITHUB_URL, group: 'top', image: branchIcon },
@@ -23,7 +23,7 @@ const ITEMS = [
   { id: 'settings', label: 'Manage', kind: 'none', group: 'bottom', icon: Settings },
 ]
 
-const itemClass = 'flex h-12 w-full items-center justify-center border-l-2'
+const itemClass = 'group flex h-12 w-full items-center justify-center border-l-2'
 
 // Défini au niveau du module (pas dans ActivityBar) : un composant déclaré à l'intérieur d'un autre
 // serait recréé à chaque rendu, donc démonté et remonté à chaque fois.

@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 const MENU_BAR_HEIGHT = 28 // px, doit rester cohérent avec MenuBar.jsx
 const DOCK_SPACE = 0// px réservés en bas quand la fenêtre est agrandie
 const TITLE_BAR_HEIGHT = 28 // px : hauteur d'une barre de titre macOS classique
+const UNIFIED_BAR_HEIGHT = 36 // px : hauteur d'une barre de titre macOS classique
 const MIN_VISIBLE = 96 // px de la fenêtre qui doivent rester visibles à l'écran
 
 // Classes écrites en toutes lettres pour que Tailwind les détecte.
@@ -62,6 +63,7 @@ function Window({
   zIndex,
   isActive,
   isMinimized,
+  unifiedTitleBar = false,
   defaultPosition = { x: 120, y: 80 },
   defaultSize = { width: 720, height: 460 },
   onClose,
@@ -79,6 +81,7 @@ function Window({
   // --- Drag par la barre de titre -----------------------------------------
   const handlePointerDown = (e) => {
     if (e.button !== 0 || isMaximized) return
+    if (!canGrab(e)) return  
     if (e.target.closest('button')) return // ne pas démarrer un drag depuis les boutons
     dragRef.current = {
       startX: e.clientX,
@@ -89,6 +92,12 @@ function Window({
     e.currentTarget.setPointerCapture(e.pointerId)
     setIsDragging(true)
   }
+
+  const canGrab = (e) => {
+    if (!unifiedTitleBar) return true
+    const top = e.currentTarget.getBoundingClientRect().top
+    return e.clientY - top <= UNIFIED_BAR_HEIGHT && !e.target.closest('button, a, input')
+  } 
 
   const handlePointerMove = (e) => {
     const drag = dragRef.current
@@ -111,6 +120,18 @@ function Window({
   }
 
   const toggleMaximize = () => setIsMaximized((m) => !m)
+  const handleDoubleClick = (e) => {
+    if (canGrab(e)) toggleMaximize()
+  }
+
+  // Mêmes gestionnaires : sur la barre de titre (mode normal) ou sur toute la fenêtre (mode unifié).
+  const dragProps = {
+    onPointerDown: handlePointerDown,
+    onPointerMove: handlePointerMove,
+    onPointerUp: endDrag,
+    onPointerCancel: endDrag,
+    onDoubleClick: handleDoubleClick,
+  }
 
   // --- Géométrie : normale ou agrandie --------------------------------------
   const geometry = isMaximized
@@ -134,7 +155,8 @@ function Window({
 
   return (
     <div
-      onMouseDownCapture={onFocus} // cliquer n'importe où dans la fenêtre la met au premier plan
+      onMouseDownCapture={onFocus}
+      {...(unifiedTitleBar ? dragProps : {})} 
       aria-hidden={isMinimized}
       className={`absolute flex max-w-full flex-col overflow-hidden rounded-xl
         border-[0.5px] border-[#48484A] bg-[#2C2C2E]
@@ -151,13 +173,13 @@ function Window({
     >
       {/* ---- Barre de titre ---- */}
       <div
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onDoubleClick={toggleMaximize}
-        style={{ height: TITLE_BAR_HEIGHT }}
-        className={`relative flex shrink-0 select-none items-center border-b border-[#48484A] bg-[#3A3A3C] ${isMaximized ? '' : 'cursor-default'}`}
+          {...(unifiedTitleBar ? {} : dragProps)}
+          style={{ height: unifiedTitleBar ? UNIFIED_BAR_HEIGHT : TITLE_BAR_HEIGHT }}
+          className={`select-none items-center ${
+            unifiedTitleBar
+              ? 'absolute left-0 top-0 z-10 flex'
+              : `relative flex shrink-0 border-b border-[#48484A] bg-[#3A3A3C] ${isMaximized ? '' : 'cursor-default'}`
+          }`}
       >
         {/* Traffic lights */}
         <div className="group/lights flex items-center gap-2 pl-[13px]">
@@ -178,12 +200,14 @@ function Window({
         </div>
 
         {/* Titre centré, indépendant de la largeur des boutons */}
-        <span
-          className={`pointer-events-none absolute inset-x-0 truncate px-20 text-center text-[13px] font-semibold
-            transition-colors duration-200 ${isActive ? 'text-white' : 'text-[#8E8E93]'}`}
-        >
-          {title}
-        </span>
+        {!unifiedTitleBar && (
+          <span
+            className={`pointer-events-none absolute inset-x-0 truncate px-20 text-center text-[13px] font-semibold
+              transition-colors duration-200 ${isActive ? 'text-white' : 'text-[#8E8E93]'}`}
+          >
+            {title}
+          </span>
+        )}
       </div>
 
       {/* ---- Contenu de l'application ---- */}

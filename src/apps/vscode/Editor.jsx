@@ -1,5 +1,6 @@
 import EditorTabs from './EditorTabs'
 import FileContent from './FileContent'
+import logo from '../../assets/kb-knife-logo-2-black.png'
 
 function Editor({ openFiles, activeFile, onSelectTab, onCloseTab }) {
   return (
@@ -18,9 +19,8 @@ function Editor({ openFiles, activeFile, onSelectTab, onCloseTab }) {
         {activeFile ? (
           <FileContent file={activeFile} />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-[#8E8E93]">
-            <p className="text-lg text-[#AEAEB2]">No file open</p>
-            <p className="text-[13px]">Pick a file in the Explorer to start reading.</p>
+          <div className="flex h-full items-center justify-center">
+            <img src={logo} alt="" draggable="false" className="h-64 w-64 select-none object-contain opacity-40" />
           </div>
         )}
       </div>
